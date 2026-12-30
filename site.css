@@ -39,6 +39,7 @@
 /* Messaging */
 .fix{margin:clamp(56px,8vw,112px) 0 24px}.fix:first-of-type{margin-top:24px}
 .site .fix h2{font-size:clamp(30px,3.6vw,52px);line-height:1;letter-spacing:-.035em;margin:0 0 12px}.fix p{margin:0;font-size:clamp(18px,1.5vw,20px);color:var(--ink2)}
+.clip{display:block;width:100%;height:auto;border-radius:10px;background:var(--ink)}.fix.after{margin-top:24px}.fix.after p+p{margin-top:12px}
 .site .sec{padding:clamp(26px,5vw,72px)}.site .sec h2{font-size:clamp(38px,6.2vw,92px);line-height:.96;letter-spacing:-.045em;max-width:none;margin-bottom:22px}.site .sec>p{font-size:clamp(18px,1.6vw,22px);max-width:none}
 .site .sec a.btn{border-radius:6px;font-size:17px}
 .sec.light{background:var(--greens);color:var(--ink)}.sec.light>p,.sec.light .steps p{color:var(--ink2)}.sec.light .steps>div{border-color:#a9c6c1}.site .sec.light .steps .t{color:var(--green);font:500 24px/1.15 var(--disp)}
