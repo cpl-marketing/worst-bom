@@ -1,4 +1,4 @@
-/* Layout and type for the redesigned pages. Colours come from lumi.css. Version 1 of the ticket doesn't use this file. */
+/* Layout and type for the redesigned pages. Colours come from lumi.css. */
 @view-transition{navigation:auto}
 :root{--ease:cubic-bezier(.16,1,.3,1);--gut:clamp(20px,4vw,56px)}
 .site{font-size:18px;letter-spacing:-.005em}

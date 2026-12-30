@@ -1,47 +1,15 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The BOM Ticket</title>
-<link rel="stylesheet" href="../../lumi.css"><link rel="stylesheet" href="ticket.css"></head><body><main class="wrap">
-<div id="make">
-<header class="bt-hero"><h1>The BOM Ticket</h1><p>A customer sent you a messy parts list? Give them a ticket. It says what's wrong, shows how to fix it, and keeps things friendly.</p><p class="mut">BOM is short for bill of materials: the list of every part on a circuit board.</p></header>
-<div class="bt"><form id="f" onsubmit="return false">
-<p class="mut">This is an example. Change anything and the ticket updates.</p><fieldset><legend>1. What's wrong with the list?</legend><div id="ofs"></div></fieldset>
-<fieldset><legend>2. Who is it for?</legend><div class="two"><label>Customer<input id="to" maxlength="60" value="Anna"></label><label>Your name<input id="by" maxlength="60" value="Tom"></label></div><label>Which parts list?<input id="ref" maxlength="80" value="Pump controller, Rev C"></label></fieldset>
-<fieldset><legend>3. Can they take a joke?</legend><div class="seg" style="display:inline-flex"><button type="button" data-t="fun" aria-pressed="true">Yes, send the ticket</button><button type="button" data-t="plain" aria-pressed="false">No, keep it polite</button></div></fieldset></form>
-<div class="bt-side"><article class="ticket" id="tk" aria-label="Your ticket"></article><div class="acts"><button class="btn" id="copy">Copy as email</button><button class="btn alt" id="print">Print or save as PDF</button></div><p class="mut" id="msg" aria-live="polite"></p><label id="mailbox" hidden>Email text<textarea id="mail"></textarea></label></div></div>
-</div>
-<div id="got" hidden>
-<header class="bt-hero"><h1>So you got a BOM ticket</h1><p>It happens to everyone. Check these nine things before you send your next parts list, and you'll get your price faster.</p></header><ol class="steps" id="steps"></ol><p style="margin-top:22px"><a href="./">Make a ticket yourself</a></p></div>
-<section class="card more"><h2 id="mh"></h2><p id="mp"></p>
-<form id="lead"><div class="two"><label>Work email<input type="email" name="email" required autocomplete="email"></label><label>Your job<select name="role" required><option value="">Choose</option><option value="quotes">I prepare quotes</option><option value="quote_lead">I lead the quoting team</option><option value="purchasing">I buy parts</option><option value="engineering">I design electronics</option><option value="management">I run the company or site</option><option value="other">Something else</option></select></label></div>
-<div class="two"><label>We build electronics<select name="type" required><option value="">Choose</option><option value="ems">for other companies</option><option value="oem">for our own products</option><option value="no">We don't build electronics</option></select></label><label>Parts lists a month<select name="vol" required><option value="">Choose</option><option value="5">Fewer than 10</option><option value="10">10 to 30</option><option value="31">31 to 100</option><option value="101">More than 100</option></select></label></div>
-<label class="ck"><input type="checkbox" name="demo"> Show me how Luminovo checks a parts list when it comes in</label><button class="btn" id="send"></button></form></section>
-</main><script src="offences.js"></script><script>
-const $=i=>document.getElementById(i),P=new URLSearchParams(location.search),code=(P.get("c")||"direct").replace(/[^\w-]/g,"").slice(0,24),got=P.has("got"),on=new Set(OFFENCES.filter(o=>o.on).map(o=>o.id)),where={};
-const e=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));let tone="fun";
-const link=location.href.split(/[?#]/)[0]+"?got&c="+code,num=n=>["No","One","Two","Three","Four","Five","Six","Seven","Eight","Nine"][n];
-const picked=()=>OFFENCES.filter(o=>on.has(o.id)),at=o=>(where[o.id]??(o.on?o.ex:"")).trim(),val=i=>$(i).value.trim();
-const coffee=n=>`${num(n)} coffee${n===1?"":"s"}`;
-$("ofs").innerHTML=OFFENCES.map(o=>`<div class="of"><label><input type="checkbox" data-id="${o.id}" ${on.has(o.id)?"checked":""}>${e(o.pick)}</label><label class="wh" ${on.has(o.id)?"":"hidden"}>Where?<input data-w="${o.id}" maxlength="80" placeholder="${e(o.ex)}" value="${o.on?e(o.ex):""}"></label></div>`).join("");
-function draw(){const l=picked(),fun=tone==="fun",meta=[["To",val("to")||"Customer"],["From",val("by")||"Your quoting team"],["Parts list",val("ref")||"Your latest one"]];
-$("tk").className="ticket"+(fun?"":" plain");
-$("tk").innerHTML=`<div class="tk-top"><h2>${fun?"BOM ticket":"A few things to fix before we can quote"}</h2>${fun?"<p>Issued with love by your quoting team</p>":""}</div><dl class="meta">${meta.map(([a,b])=>`<dt>${a}</dt><dd>${e(b)}</dd>`).join("")}</dl>
-${l.length?`<ul class="tk-l">${l.map(o=>`<li><b>${e(fun?o.name:o.plain)}</b>${fun?`<span class="fx">${e(o.plain)}.</span>`:""}${at(o)?`<span class="w">${e(at(o))}</span>`:""}<span class="fx">${fun?"How to fix it: ":""}${e(o.fix)}</span></li>`).join("")}</ul>`:`<p>Tick what's wrong and it appears here.</p>`}
-${fun&&l.length?`<p class="fine">Fine: ${coffee(l.length).toLowerCase()}<small>Cancelled when you send a corrected list. This is a joke, so there's nothing to pay.</small></p>`:""}<p class="ft">How to send a clean parts list: ${e(link.replace(/^https?:\/\//,""))}</p>`;
-$("copy").disabled=$("print").disabled=!l.length;$("mail").value=text()}
-function text(){const l=picked(),fun=tone==="fun",to=val("to")||"there",by=val("by")||"Your quoting team",ref=val("ref")||"your latest one";
-return `Subject: ${fun?"Your parts list got a ticket":"A few things to fix in your parts list"}: ${ref}\n\nHi ${to},\n\n${fun?`Thanks for the parts list. Our quoting team has issued it a ticket. ${l.length===1?"One offence":num(l.length)+" offences"}, all easy to fix:`:`Thanks for the parts list. To give you a correct price, we need ${l.length===1?"one thing":"a few things"} from you:`}\n\n${l.map((o,i)=>`${i+1}. ${fun?o.name+": "+o.plain[0].toLowerCase()+o.plain.slice(1):o.plain}${at(o)?` (${at(o)})`:""}\n   ${o.fix}`).join("\n")}\n\n${fun?`The fine is ${coffee(l.length).toLowerCase()}. We'll cancel it when you send a corrected list. (It's a joke, there's nothing to pay.)`:"Once we have the corrected list, we can start on your quote."}\n\nA short checklist for next time: ${link}\n\nBest,\n${by}`}
-$("ofs").onchange=x=>{const id=x.target.dataset.id;if(!id)return;x.target.checked?on.add(id):on.delete(id);const w=x.target.closest(".of").querySelector(".wh");w.hidden=!x.target.checked;draw()};
-$("ofs").oninput=x=>{if(x.target.dataset.w){where[x.target.dataset.w]=x.target.value;draw()}};
-["to","by","ref"].forEach(i=>$(i).oninput=draw);
-document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{tone=b.dataset.t;document.querySelectorAll("[data-t]").forEach(z=>z.setAttribute("aria-pressed",z===b));draw()});
-$("copy").onclick=async()=>{$("mailbox").hidden=false;try{await navigator.clipboard.writeText(text());$("msg").textContent="Copied. Paste it into your email."}catch{$("msg").textContent="Copy the text below into your email.";$("mail").select()}};
-$("print").onclick=()=>print();
-$("steps").innerHTML=OFFENCES.map(o=>`<li><label><input type="checkbox">${e(o.check)}</label></li>`).join("");
-if(got){$("make").hidden=true;$("got").hidden=false;document.title="So you got a BOM ticket"}
-$("mh").textContent=got?"Want your lists checked before you send them?":"Want a pad of real paper tickets?";
-$("mp").textContent=got?"Leave your work email and we'll show you how.":"We'll post you one for free. 25 tickets, for your worst customers and your favourite ones.";
-$("send").textContent=got?"Show me":"Send me a pad";if(got)document.querySelector("[name=demo]").closest("label").hidden=true;
-$("lead").onsubmit=x=>{x.preventDefault();const d=Object.fromEntries(new FormData($("lead"))),free=/@(gmail|outlook|hotmail|yahoo|gmx|web|icloud|t-online)\./i.test(d.email),fit=d.type!=="no"&&+d.vol>=10&&d.role!=="other"&&!free,ask=got||!!d.demo;
-const rec={source_code:code,came_from:got?"received a ticket":"made a ticket",role:d.role,company_type:d.type,lists_per_month:d.vol,asked_to_see_software:ask,status:fit&&ask?"sales lead":fit?"interested":"not a fit",next_step:fit&&ask?"Rep calls within one working day":got?"Send the checklist":"Post the pad, ask for the address first"};
-$("lead").outerHTML=`<p><b>This is a prototype, so nothing was sent or saved.</b> In the live version, HubSpot would receive:</p><pre>${e(JSON.stringify(rec,null,2))}</pre>`};
-draw();
-</script></body></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Luminovo applies for the job</title>
+<link rel="stylesheet" href="../../lumi.css"><link rel="stylesheet" href="../../site.css"><link rel="stylesheet" href="cv.css"></head><body class="site cvp"><nav class="nav" aria-label="Pages"><a href="../../">Overview</a><a href="../../messaging/">Message</a><a href="../../sales/">Sales proof</a><a href="./" aria-current="page">The CV</a><a href="../../radar/">Radar</a><a href="../../model/">Impact</a></nav><main class="wrap">
+<div id="make"><header class="top"><h1>Luminovo applies for the job.</h1><p>A factory needs someone to prepare quotes. We send this CV to the hiring manager, by post.</p></header>
+<div class="cvg"><form id="f" onsubmit="return false">
+<label>Company<input id="co" maxlength="50" value="Example Electronics"></label>
+<label>Hiring manager<input id="who" maxlength="50" value="Dana"></label>
+<label>Job title<input id="job" maxlength="50" value="Estimator"></label>
+<fieldset><legend>Is the job advertised?</legend><div class="seg"><button type="button" data-k="ad" data-v="1" aria-pressed="true">Yes</button><button type="button" data-k="ad" data-v="0" aria-pressed="false">No, apply anyway</button></div></fieldset>
+<fieldset><legend>Where are they?</legend><div class="seg"><button type="button" data-k="reg" data-v="us" aria-pressed="true">United States</button><button type="button" data-k="reg" data-v="eu" aria-pressed="false">Europe</button></div><p class="mut">This picks the two references.</p></fieldset>
+<button class="btn" id="print" type="button">Print or save as PDF</button>
+<label class="ml">Email to go with it<textarea id="mail" readonly></textarea></label></form>
+<article class="cv" id="cv" aria-label="The CV"></article></div></div>
+<div id="int" hidden><header class="top"><h1>Invite me to an interview</h1><p>It takes 30 minutes. Bring one of your parts lists and see what I do with it.</p></header>
+<form id="lead" class="card"><label>Work email<input type="email" name="email" required autocomplete="email"></label><label>Parts lists a month<select name="vol" required><option value="">Choose</option><option>Fewer than 10</option><option>10 to 30</option><option>31 to 100</option><option>More than 100</option></select></label><label>Best day<input type="date" name="day" required></label><button class="btn">Book the interview</button></form></div>
+</main><script src="../../sales/proof.js"></script><script src="cv.js"></script></body></html>
