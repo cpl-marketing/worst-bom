@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Proof finder for sales</title>
+<link rel="stylesheet" href="../lumi.css"></head><body>
+<main class="wrap">
+<header class="top"><h1>Proof finder</h1><p>Type what the buyer said. Get the customer story that fits, what to say on the call, and a follow-up email.</p></header>
+<div class="chips" id="deals" aria-label="Example deals"></div>
+<div class="cols">
+<form id="f" class="card">
+ <label>Company type<select name="type"><option value="ems">Builds electronics for others (EMS)</option><option value="oem">Makes its own products (OEM)</option></select></label>
+ <label>Industry<input name="industry" placeholder="Medical devices" required></label>
+ <div class="two"><label>Country<input name="country" placeholder="Germany"></label><label>Employees<input name="size" type="number" min="1" placeholder="400"></label></div>
+ <label>Region<select name="region"><option value="eu">Europe</option><option value="us">North America</option><option value="asia">Asia</option></select></label>
+ <label>Contact's role<input name="contact" placeholder="Head of purchasing" required></label>
+ <label>What did they object to?<textarea name="objection" rows="5" required placeholder="In their own words"></textarea></label>
+ <button class="btn">Find proof</button>
+</form>
+<section id="out" aria-live="polite"></section>
+</div></main>
+<script src="proof.js"></script><script src="engine.js"></script>
+<script>
+const f=document.getElementById("f"),out=document.getElementById("out"),{answer,DEALS}=LumiSales;
+const e=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let lang="en",A,pick="";
+const chooser=()=>`<label>${A.id==="unknown"?"What did they mean?":"Not what they meant? Choose another"}<select id="pick">${A.id==="unknown"?`<option value="">Choose the closest</option>`:""}${A.options.map(o=>`<option value="${o.id}" ${o.id===A.id?"selected":""}>${e(o.name)}</option>`).join("")}</select></label>`;
+const wire=()=>{document.getElementById("pick").onchange=x=>{pick=x.target.value;run()}};
+function show(){const m=A.email;if(A.id==="unknown"){out.innerHTML=`<div class="card stop"><h2>I don't recognise this one</h2><p>I won't guess. Choose the closest worry, or ask the buyer:</p><p class="reply">${e(A.reply.en)}</p><p class="reply">${e(A.reply.de)}</p>${chooser()}</div>`;return wire()}
+ out.innerHTML=`<div class="card">${chooser()}</div>`+
+ (A.stop.length?`<div class="card stop"><h2>A person steps in here</h2><ul>${A.stop.map(x=>`<li>${e(x)}</li>`).join("")}</ul></div>`:"")+
+ `<div class="card"><p class="lab">Best story</p><h2 class="big"><a href="${A.best.url}" target="_blank" rel="noopener">${e(A.best.name)}</a></h2><p class="mut">${e(A.best.country)}, ${A.best.year}. Chosen because: ${e(A.best.why.join(", "))}.</p>
+ <h3>Say this on the call</h3><ol class="say">${A.say.map(x=>`<li><p>${e(x.text)} <a href="${x.url}" target="_blank" rel="noopener">Source</a></p><details><summary>What the page says, and what it doesn't prove</summary><p>“${e(x.quote)}”</p><p>${e(x.limit)}</p></details></li>`).join("")}</ol></div>
+ <div class="card"><div class="row"><h2>Answer and email</h2><div class="seg"><button data-l="en" aria-pressed="${lang=="en"}">English</button><button data-l="de" aria-pressed="${lang=="de"}">German</button></div></div>
+ <p class="reply">${e(A.reply[lang])}</p>${m?`<pre>${e(m[lang])}</pre><button class="btn alt" id="copy">Copy email</button>`:""}</div>
+ <div class="card"><h3>Other stories considered</h3><ul class="alts">${A.alternatives.map(x=>`<li><a href="${x.url}" target="_blank" rel="noopener">${e(x.name)}</a> <span class="mut">${e(x.why.join(", "))}</span></li>`).join("")}</ul></div>`;
+ wire();out.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{lang=b.dataset.l;show()});
+ const c=document.getElementById("copy");if(c)c.onclick=async()=>{await navigator.clipboard.writeText(m[lang]);c.textContent="Copied"};}
+function run(){A=answer({...Object.fromEntries(new FormData(f)),pick});show()}
+f.onsubmit=x=>{x.preventDefault();pick="";[...deals.children].forEach(b=>b.setAttribute("aria-pressed",false));run()};
+const deals=document.getElementById("deals");
+DEALS.forEach((d,i)=>{const b=document.createElement("button");b.textContent=`Deal ${d.key}: ${d.label}`;b.onclick=()=>{pick="";for(const k in d)if(f.elements[k])f.elements[k].value=d[k];[...deals.children].forEach(o=>o.setAttribute("aria-pressed",o===b));run()};deals.append(b);if(!i)setTimeout(()=>b.click())});
+</script></body></html>

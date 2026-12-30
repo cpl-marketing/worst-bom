@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The World's Worst BOM</title>
+<link rel="stylesheet" href="../../lumi.css"><link rel="stylesheet" href="game.css"></head><body>
+<main class="wrap" id="app"></main>
+<div id="bar" hidden><div><b id="time">2:00</b><span id="count" aria-live="polite"></span></div><button class="btn" id="doneBtn"></button></div>
+<script src="bom.js"></script><script src="text.js"></script><script>
+const $=i=>document.getElementById(i),app=$("app"),bar=$("bar"),P=new URLSearchParams(location.search),TRAPS=BOM.lines.filter(l=>l.trap).length,LIMIT=120,PEN=20;
+const e=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const code=(P.get("c")||"direct").slice(0,24),rival=(P.get("from")||"").slice(0,40),rs=parseInt(P.get("s"),10);
+let L=P.get("lang")||(/^de/i.test(navigator.language)?"de":"en");if(!TEXT[L])L="en";
+let T=TEXT[L],picked,end,tick;
+const de=()=>L==="de",mmss=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0"),opts=a=>`<option value="">${T.choose}</option>`+a.map(([v,t])=>`<option value="${v}">${t}</option>`).join("");
+function setLang(l){L=l;T=TEXT[l];document.documentElement.lang=l;document.title=T.title;$("doneBtn").textContent=T.done}
+const row=(l,c,i,dis,why)=>`<button class="ln ${c}" ${i==null?"":`data-i="${i}"`} ${dis?"disabled":""} ${dis?"":'aria-pressed="false"'}><span class="q">${l.q}</span><span class="r">${e(l.ref)}</span><span class="d">${e(de()?l.de:l.desc)}</span><span class="m">${e(l.mpn)}</span><span class="f">${e(l.mfr)}</span>${why?`<span class="why">${why}</span>`:""}</button>`;
+function intro(){setLang(L);const w=T.warm;app.innerHTML=`<div class="lang"><button data-l="en" aria-pressed="${!de()}">English</button><button data-l="de" aria-pressed="${de()}">Deutsch</button></div>
+<header class="hero"><h1>${T.title}</h1><p>${T.lead(TRAPS)}</p>${rival&&rs>=0?`<p class="rival">${T.rival(e(rival),Math.min(rs,TRAPS),TRAPS)}</p>`:""}</header>
+<section><p id="tryt">${T.tryIt}</p><div class="bom warm">${row(w,"",0)}</div></section>
+<p><button class="btn big-btn" id="go">${T.open}</button></p><p class="mut">${T.rule(PEN)}</p>`;
+app.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{setLang(b.dataset.l);intro()});
+app.querySelector(".ln").onclick=x=>{const b=x.currentTarget;if(b.classList.contains("on"))return;b.classList.add("on");b.setAttribute("aria-pressed",true);b.insertAdjacentHTML("beforeend",`<span class="why">${w.why}</span>`);$("tryt").textContent=T.tryOk};
+$("go").onclick=start}
+function table(done){return `<div class="file"><b>${e(BOM.file)}</b><span>${e(BOM.customer)}, Rev ${BOM.rev}</span></div><p class="note">${de()?"„"+e(BOM.noteDe)+"“":"“"+e(BOM.note)+"”"}</p>
+<div class="bom">${BOM.lines.map((l,i)=>{const p=picked.has(i),c=done?(l.trap?(p?"hit":"miss"):(p?"wrong":"")):"";return row(l,c,i,done,done&&l.trap?`<b>${p?T.found:T.missed}</b> ${e(de()?l.trapDe:l.trap)}`:done&&p?T.fine:"")}).join("")}</div>`}
+function start(){picked=new Set();end=Date.now()+LIMIT*1000;app.innerHTML=`<h1 class="small">${T.task}</h1>`+table();
+app.querySelectorAll(".ln").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(bar.hidden||picked.has(i))return;picked.add(i);b.setAttribute("aria-pressed",true);if(BOM.lines[i].trap)b.classList.add("on");else{b.classList.add("bad");end-=PEN*1000;const t=$("time");t.classList.remove("hitp");void t.offsetWidth;t.classList.add("hitp")}upd()});
+bar.hidden=false;clearInterval(tick);tick=setInterval(upd,200);upd();scrollTo(0,0)}
+const hits=()=>[...picked].filter(i=>BOM.lines[i].trap).length;
+function upd(){const left=Math.max(0,(end-Date.now())/1000),c=T.count(hits(),TRAPS);$("time").textContent=mmss(left);if($("count").textContent!==c)$("count").textContent=c;bar.classList.toggle("low",left<20);if(!left||hits()===TRAPS)finish(left)}
+$("doneBtn").onclick=()=>finish(Math.max(0,(end-Date.now())/1000));
+function finish(left){clearInterval(tick);bar.hidden=true;const h=hits(),used=LIMIT-left;
+app.innerHTML=`<header class="hero res"><p class="score">${h}<span>/${TRAPS}</span></p><h1 class="small">${T.verdict(h,TRAPS)}</h1><p>${h===TRAPS?T.all(mmss(used)):T.miss(TRAPS-h)}</p></header>
+<section>${table(true)}</section>
+<section class="card enter"><h2>${T.worse}</h2><p>${T.worseText}</p>
+<form id="f"><label>${T.line}<textarea name="line" rows="2" required maxlength="300" placeholder="${T.lineEx}"></textarea></label>
+<div class="two"><label>${T.email}<input type="email" name="email" required autocomplete="email"></label><label>${T.job}<select name="role" required>${opts(T.jobs)}</select></label></div>
+<div class="two"><label>${T.build}<select name="type" required>${opts(T.builds)}</select></label><label>${T.vol}<select name="vol" required>${opts(T.vols)}</select></label></div>
+<label class="ck"><input type="checkbox" name="call"> ${T.demo}</label><button class="btn">${T.send}</button></form></section>
+<section class="card"><h2>${T.dare}</h2><div class="two"><label>${T.first}<input id="nm" maxlength="40"></label><div class="end"><button class="btn alt" id="share">${T.copy}</button></div></div><p class="mut" id="msg" aria-live="polite"></p></section>
+<p><button class="btn alt" id="again">${T.again}</button></p>`;scrollTo(0,0);
+$("again").onclick=start;$("share").onclick=async()=>{const u=new URL(location.href.split("?")[0]);Object.entries({c:code.startsWith("share-")?code:"share-"+code,from:$("nm").value||T.colleague,s:h,lang:L}).forEach(x=>u.searchParams.set(...x));try{await navigator.clipboard.writeText(u.href);$("msg").textContent=T.copied}catch{$("msg").textContent=u.href}};
+$("f").onsubmit=x=>{x.preventDefault();const d=Object.fromEntries(new FormData($("f"))),free=/@(gmail|outlook|hotmail|yahoo|gmx|web|icloud|t-online)\./i.test(d.email),q=d.type!=="no"&&+d.vol>=10&&d.role!=="other"&&!free;
+const rec={source_code:code,language:L,score:`${h}/${TRAPS}`,seconds:Math.round(used),role:d.role,company_type:d.type,monthly_volume:d.vol,wants_demo:!!d.call,qualified:q,next_step:q&&d.call?"Rep calls within one working day":q?"Rep sends the answer sheet and asks about their worst line":"Newsletter only if they opt in"};
+$("f").outerHTML=`<p><b>${T.proto}</b> ${T.proto2}</p><pre>${e(JSON.stringify(rec,null,2))}</pre>`}}
+intro();
+</script></body></html>
