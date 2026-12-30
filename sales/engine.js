@@ -14,8 +14,8 @@ const EMSPART = fact("/platform/procurement-intelligence",[],"benchmark quotes u
 const OBJ = [
  {id:"audit-roi", name:"Wants medical proof: audit passed and money back", need:["audit","medical","roi"], tags:["audit","medical","compliance"],
   test:t=>has(t,["audit","fda","mdr","13485","medical","medizin"]) && has(t,["money back","payback","pay back","roi","return","within a year","amorti","rechnet"]),
-  en:"That's a fair question, and I don't have that case. We have no public story of a medical device maker that passed an audit and got its money back in a year. What I can show you is the closest evidence, and then we calculate the payback with your numbers.",
-  de:"Ihre Frage ist berechtigt, und genau diesen Fall habe ich nicht. Wir haben keine öffentliche Referenz eines Medizingeräteherstellers, der ein Audit bestanden und die Investition in einem Jahr zurückverdient hat. Ich kann Ihnen das Nächstliegende zeigen, und die Amortisation rechnen wir mit Ihren Zahlen."},
+  en:"The closest is TQ Group. They build electronics for medical technology, and customers audit them almost every week. They're a manufacturer, not a device maker, and we haven't published a payback figure. So let's work out yours. How many hours did your last audit take?",
+  de:"Am nächsten kommt die TQ Group. Sie fertigt Elektronik für die Medizintechnik und wird fast jede Woche von Kunden auditiert. TQ ist ein Fertiger, kein Gerätehersteller, und eine Zahl zur Amortisation haben wir nicht veröffentlicht. Rechnen wir also Ihre aus. Wie viele Stunden hat Ihr letztes Audit gekostet?"},
  {id:"disruption", name:"Fear of disruption, know-how sits with a few experts", need:["disruption"], tags:["disruption","experts","people","time"],
   test:t=>has(t,["slow us","retrain","onboard","roll-out","rollout","change management","used to the way","always done","set in","eingespielt","umstellung","umgewöhn","schulung","slow down","disrupt","half a year","months to","too long","learn","training","adopt","by heart","estimator","no time","have time","time to implement","capacity","busy","years experience","years of experience","doesn't need a computer","keine zeit","keine kapazität","erfahrung","einführung","auswendig","verlangsam","einarbeit"]),
   en:"Your experts know things no software knows, and you should keep it that way. The tool does the typing and price lookups, and they decide. Start with one type of quote next to your current process, and stop if it slows them down.",
@@ -152,7 +152,9 @@ function answer(input) {
   (obj.facts || []).forEach(take);
   take(all.filter(l => l.story === best.story).sort((a,b) => Math.min(...a.c.tags.map(rank)) - Math.min(...b.c.tags.map(rank)))[0]);
   if (lines[0] && old(lines[0])) take(all.find(l => l.story === best.story && !old(l))); // a problem needs its result
-  obj.tags.slice(0,3).forEach(t => { if (!covered.has(t)) take(all.find(l => l.c.tags.includes(t) && !old(l) && (l.story.type === type || t === obj.tags[0]))); });
+  obj.tags.slice(0,3).forEach(t => { if (!covered.has(t)) { // prefer the claim that covers most of the worry, then the better story
+    const fits = all.filter(l => l.c.tags.includes(t) && !old(l) && (l.story.type === type || t === obj.tags[0])), n = l => l.c.tags.filter(x => obj.tags.includes(x)).length;
+    take(fits.sort((a,b) => n(b) - n(a))[0]); } });
   const rest = all.filter(l => !old(l)); rest.filter(l => l.c.tags.includes(obj.tags[0])).forEach(take); rest.forEach(take);
 
   const stop = [];
@@ -169,14 +171,18 @@ function answer(input) {
 
   const cap = s => s[0].toUpperCase() + s.slice(1);
   const say = lines.map(l => ({text:cap(l.c.en)+".", url:l.story.url, quote:[l.c.quote,...(l.c.also||[])].join('" and "'), limit:l.c.limit, name:l.story.name}));
-  const body = k => lines.map(l => cap(l.c[k]) + ".").join(" ");
+  // The email names two companies at most. The call notes keep the rest.
+  const two = [...new Set(lines.map(l => l.story.url))].slice(0,2), mail = two.flatMap(u => lines.filter(l => l.story.url === u));
+  const body = k => mail.map(l => cap(l.c[k]) + ".").join(" ");
+  const open = {en:{disruption:"You're worried that new software would slow your team down. Here's how it went for others:","have-tool-cost":"You told me risk is covered, and that the real problem is seeing cost too late."},
+                de:{disruption:"Sie befürchten, dass neue Software Ihr Team bremst. So lief es bei anderen:","have-tool-cost":"Sie haben mir gesagt, dass das Thema Risiko abgedeckt ist und dass Sie die Kosten zu spät sehen."}};
   const step = {en:{ems:"Could you pick one quote your team has already finished? We run it again together in 30 minutes and compare.",oem:"Could you bring one product that is still in development? In 30 minutes we look at its costs and risks together."},
                 de:{ems:"Können Sie ein Angebot auswählen, das Ihr Team bereits abgeschlossen hat? Wir rechnen es in 30 Minuten gemeinsam nach und vergleichen.",oem:"Können Sie ein Produkt mitbringen, das noch in Entwicklung ist? In 30 Minuten sehen wir uns Kosten und Risiken gemeinsam an."}};
   const subj = {en:{"audit-roi":"Your question about audits and payback",disruption:"Trying it on one quote","have-tool-cost":"Seeing cost before the design is final"},de:{"audit-roi":"Ihre Frage zu Audit und Amortisation",disruption:"Ein Test mit einem einzigen Angebot","have-tool-cost":"Kosten sehen, bevor das Design steht"}};
-  const src = [...new Set(lines.map(l => l.story.url))];
+  const src = two;
   const email = obj === NONE ? null : {
-   en:`Subject: ${subj.en[obj.id]||"Following up on our call"}\n\nHello [name],\n\nthank you for being direct on the call. What fits your point:\n\n${body("en")}\n\n${step.en[type]}\n\nBest regards\n[rep]\n\nSource${src.length>1?"s":""}: ${src.join(" , ")}`,
-   de:`Betreff: ${subj.de[obj.id]||"Zu unserem Gespräch"}\n\nGuten Tag [Name],\n\nvielen Dank für Ihre offenen Worte im Gespräch. Das passt zu Ihrem Punkt:\n\n${body("de")}\n\n${step.de[type]}\n\nMit freundlichen Grüßen\n[Vertrieb]\n\nQuelle${src.length>1?"n":""}: ${src.join(" , ")}`};
+   en:`Subject: ${subj.en[obj.id]||"Following up on our call"}\n\nHello [name],\n\n${open.en[obj.id]||"Thanks for telling me what worries you. Here's what I can show you on that:"}\n\n${body("en")}\n\n${step.en[type]}\n\nBest regards\n[rep]\n\nSource${src.length>1?"s":""}: ${src.join(" , ")}`,
+   de:`Betreff: ${subj.de[obj.id]||"Zu unserem Gespräch"}\n\nGuten Tag [Name],\n\n${open.de[obj.id]||"danke, dass Sie Ihre Bedenken offen angesprochen haben. Das kann ich Ihnen dazu zeigen:"}\n\n${body("de")}\n\n${step.de[type]}\n\nMit freundlichen Grüßen\n[Vertrieb]\n\nQuelle${src.length>1?"n":""}: ${src.join(" , ")}`};
   // Audit plus payback: no public story proves it, so the email leads with the nearest one, names the gap and asks for two numbers.
   if (obj.id === "audit-roi") {
     const med = has(objection + " " + industry, INDUSTRY.medical), url = PROOF.find(s => s.id === "tq-group").url;
