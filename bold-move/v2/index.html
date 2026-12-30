@@ -1,7 +1,8 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Luminovo applies for the job</title>
 <link rel="stylesheet" href="../../lumi.css"><link rel="stylesheet" href="../../site.css"><link rel="stylesheet" href="cv.css"></head><body class="site cvp"><nav class="nav" aria-label="Pages"><a href="../../">Overview</a><a href="../../messaging/">Message</a><a href="../../sales/">Sales proof</a><a href="./" aria-current="page">The CV</a><a href="../../radar/">Radar</a><a href="../../model/">Impact</a></nav><main class="wrap">
-<div id="make"><header class="top"><h1>Luminovo applies for the job.</h1><p>A factory needs someone to prepare quotes. We post this CV to the hiring manager and ask for a test task.</p></header>
+<div id="make"><header class="top"><h1>Luminovo applies for the job.</h1><p>A factory needs someone to prepare quotes. We post this CV to the hiring manager and ask for a test task. Paste a job ad and the CV answers it.</p></header>
 <div class="cvg"><form id="f" onsubmit="return false">
+<label>Paste a job ad<textarea id="adtext" rows="5" placeholder="The CV picks out the tasks the software can do, and the ones it can't."></textarea></label><p class="exs"><button type="button" class="btn alt" id="ex">Try an example ad</button></p><div id="found" aria-live="polite" hidden></div>
 <label>Company<input id="co" maxlength="50" value="Example Electronics"></label>
 <label>Hiring manager<input id="who" maxlength="50" value="Dana"></label>
 <label>Job title<input id="job" maxlength="50" value="Estimator"></label>
@@ -13,4 +14,4 @@
 <div class="env"><article class="cv" id="cv" aria-label="The CV"></article><aside class="task" id="task" aria-label="The test task card"></aside></div></div></div>
 <div id="go" hidden><header class="top"><h1 id="gh">Give me a test task</h1><p id="gp">Send one old parts list. You'll see the result in a 30-minute interview.</p></header>
 <form id="lead" class="card"><label>One old parts list<input type="file" name="file" accept=".csv,.xls,.xlsx,.xml"></label><p class="mut">Take your customer's name off first. Can't share one? Leave this empty and show it on your own screen in the interview.</p><label>Work email<input type="email" name="email" required autocomplete="email"></label><label>Parts lists a month<select name="vol" required><option value="">Choose</option><option>Fewer than 10</option><option>10 to 30</option><option>31 to 100</option><option>More than 100</option></select></label><label>Best day for the interview<input type="date" name="day" required></label><button class="btn">Book the interview</button></form></div>
-</main><script src="../../sales/proof.js"></script><script src="cv.js"></script></body></html>
+</main><script src="../../sales/proof.js"></script><script src="match.js"></script><script src="cv.js"></script></body></html>
