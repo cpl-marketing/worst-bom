@@ -1,12 +1,12 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The BOM Ticket</title>
 <link rel="stylesheet" href="../../lumi.css"><link rel="stylesheet" href="../../site.css"><link rel="stylesheet" href="ticket.css"></head><body class="site bomt"><nav class="nav" aria-label="Pages"><a href="../../">Overview</a><a href="../../messaging/">Message</a><a href="../../sales/">Sales proof</a><a href="../../bold-move/v2/" aria-current=page>BOM Ticket</a><a href="../../radar/">Radar</a><a href="../../model/">Impact</a></nav><main class="wrap">
 <div id="make">
-<header class="bt-hero top"><h1>Give messy parts lists a ticket.</h1><p>A customer sent you a parts list full of mistakes, and telling them is awkward. Send a joke parking ticket instead. It shows what's wrong and how to fix it.</p></header>
+<header class="bt-hero top"><h1>Tell customers what's wrong with their parts list.</h1><p>Tick the mistakes and get an email that explains how to fix them. If you know the customer well, send it as a joke parking ticket.</p></header>
 <div class="bt"><form id="f" onsubmit="return false">
-<p class="mut">This is an example. Change anything and the ticket updates. A position, such as R3, is the spot on the circuit board where a part goes.</p><fieldset><legend>1. What's wrong with the list?</legend><div id="ofs"></div></fieldset>
+<p class="mut">This is an example. Change anything and the message updates. A position, such as R3, is the spot on the circuit board where a part goes.</p><fieldset><legend>1. What's wrong with the list?</legend><div id="ofs"></div></fieldset>
 <fieldset><legend>2. Who is it for?</legend><div class="two"><label>Customer<input id="to" maxlength="60" value="Anna"></label><label>Your name<input id="by" maxlength="60" value="Tom"></label></div><label>Which parts list?<input id="ref" maxlength="80" value="Pump controller, Rev C"></label></fieldset>
-<fieldset><legend>3. How well do you know them?</legend><div class="seg" style="display:inline-flex"><button type="button" data-t="fun" aria-pressed="true">Well: send the joke</button><button type="button" data-t="plain" aria-pressed="false">New customer: keep it polite</button></div></fieldset></form>
-<div class="bt-side"><article class="ticket" id="tk" aria-label="Your ticket"></article><div class="acts"><button class="btn" id="copy">Copy the email</button><button class="btn alt" id="print">Print or save as PDF</button></div><p class="mut" id="msg" aria-live="polite"></p><label id="mailbox" hidden>Email text<textarea id="mail"></textarea></label></div></div>
+<fieldset><legend>3. How well do you know them?</legend><div class="seg" style="display:inline-flex"><button type="button" data-t="plain" aria-pressed="true">Not well: a polite email</button><button type="button" data-t="fun" aria-pressed="false">Well: send the joke ticket</button></div></fieldset></form>
+<div class="bt-side"><article class="ticket" id="tk" aria-label="Your message"></article><div class="acts"><button class="btn" id="copy">Copy the email</button><button class="btn alt" id="print">Print or save as PDF</button></div><p class="mut" id="msg" aria-live="polite"></p><label id="mailbox">Email text<textarea id="mail"></textarea></label></div></div>
 </div>
 <div id="got" hidden>
 <header class="bt-hero top"><h1>So you got a BOM ticket</h1><p>It happens to everyone. Check these nine things before you send your next parts list, and you'll get your price faster.</p></header><ol class="steps" id="steps"></ol><p style="margin-top:22px"><a href="./">Make a ticket yourself</a></p></div>
@@ -16,7 +16,7 @@
 <label class="ck"><input type="checkbox" name="demo"> Show me how Luminovo checks a parts list when it comes in</label><button class="btn" id="send"></button></form></section>
 </main><script src="offences.js"></script><script>
 const $=i=>document.getElementById(i),P=new URLSearchParams(location.search),code=(P.get("c")||"direct").replace(/[^\w-]/g,"").slice(0,24),got=P.has("got"),on=new Set(OFFENCES.filter(o=>o.on).map(o=>o.id)),where={};
-const e=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));let tone="fun";
+const e=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));let tone="plain";
 const link=location.href.split(/[?#]/)[0]+"?got&c="+code,num=n=>["No","One","Two","Three","Four","Five","Six","Seven","Eight","Nine"][n];
 const picked=()=>OFFENCES.filter(o=>on.has(o.id)),at=o=>(where[o.id]??(o.on?o.ex:"")).trim(),val=i=>$(i).value.trim();
 const coffee=n=>`${num(n)} coffee${n===1?"":"s"}`;
@@ -33,7 +33,7 @@ $("ofs").onchange=x=>{const id=x.target.dataset.id;if(!id)return;x.target.checke
 $("ofs").oninput=x=>{if(x.target.dataset.w){where[x.target.dataset.w]=x.target.value;draw()}};
 ["to","by","ref"].forEach(i=>$(i).oninput=draw);
 document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{tone=b.dataset.t;document.querySelectorAll("[data-t]").forEach(z=>z.setAttribute("aria-pressed",z===b));draw()});
-$("copy").onclick=async()=>{$("mailbox").hidden=false;try{await navigator.clipboard.writeText(text());$("msg").textContent="Copied. Paste it into your email."}catch{$("msg").textContent="Copy the text below into your email.";$("mail").select()}};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(text());$("msg").textContent="Copied. Paste it into your email."}catch{$("msg").textContent="Copy the text below into your email.";$("mail").select()}};
 $("print").onclick=()=>print();
 $("steps").innerHTML=OFFENCES.map(o=>`<li><label><input type="checkbox">${e(o.check)}</label></li>`).join("");
 if(got){$("make").hidden=true;$("got").hidden=false;document.title="So you got a BOM ticket";document.querySelector(".nav").hidden=true}
